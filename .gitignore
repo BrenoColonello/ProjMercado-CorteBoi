@@ -9,5 +9,8 @@
 # Secrets
 CorteBoi.Api/appsettings.json
 
+# Arquivo de contexto do Claude (uso local apenas)
+CLAUDE.md
+
 # Env files
 **/.env
