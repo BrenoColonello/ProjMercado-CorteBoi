@@ -1,0 +1,13 @@
+﻿# Dotnet
+**/bin/
+**/obj/
+
+# Node
+**/node_modules/
+**/dist/
+
+# Secrets
+CorteBoi.Api/appsettings.json
+
+# Env files
+**/.env
