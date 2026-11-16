@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5000',
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5267',
 })
 
 api.interceptors.request.use((config) => {
@@ -10,5 +10,18 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-export default api
+// Token vencido ou inválido: limpa a sessão e volta para o login.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const naTelaDeLogin = window.location.pathname === '/login'
+    if (error?.response?.status === 401 && !naTelaDeLogin) {
+      localStorage.removeItem('corteboi_token')
+      localStorage.removeItem('corteboi_auth')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  },
+)
 
+export default api

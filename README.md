@@ -1,44 +1,60 @@
 # CorteBoi
 
-Sistema desktop/web para precificação de desossa de boi em açougues.
+Sistema web para precificação de desossa de boi em açougues.
 
 ## Estrutura
-- `CorteBoi.Api`: ASP.NET Core Web API (.NET 8, EF Core, JWT)
-- `CorteBoi.Web`: React 18 + TypeScript + Vite
+- `CorteBoi.Api`: ASP.NET Core Web API (.NET 8, EF Core + PostgreSQL, JWT)
+- `CorteBoi.Web`: React 19 + TypeScript + Vite
 
-## Back-end (`CorteBoi.Api`)
-### 1) Configurar Azure SQL e JWT
-- Copie `appsettings.Example.json` para `appsettings.json`.
-- Configure:
-  - `ConnectionStrings:DefaultConnection` com a string do Azure SQL (`Server=...database.windows.net;Database=...;User Id=...;Password=...;Encrypt=True;TrustServerCertificate=False;`)
-  - `Jwt:Key` (min. 32 chars), `Jwt:Issuer`, `Jwt:Audience`.
+## Pré-requisitos
+- .NET 8 SDK
+- Node.js 20+
+- PostgreSQL 16 (instalado no PC **ou** via Docker)
 
-### 2) Gerar/aplicar migrations manualmente no Azure SQL
+## Rodando local (passo a passo)
+
+### 1) Banco de dados
+Com Docker (mais fácil):
 ```bash
-dotnet ef migrations add InitialCreate --output-dir Data/Migrations
-dotnet ef database update --connection "STRING_DO_AZURE_AQUI"
+docker compose up -d
 ```
+Sobe um Postgres em `localhost:5432` com usuário `postgres`, senha `postgres` e banco `corteboi`.
 
-### 3) Rodar API
+Sem Docker: use o PostgreSQL instalado no PC. O banco `corteboi` é criado sozinho pela API.
+
+### 2) API
 ```bash
-dotnet restore
+cd CorteBoi.Api
+copy appsettings.Example.json appsettings.json   # no Linux/Mac: cp
 dotnet run
 ```
+- Se o seu Postgres não usa a senha `postgres`, ajuste `ConnectionStrings:DefaultConnection` no `appsettings.json`.
+- Em desenvolvimento a API **aplica as migrations sozinha** ao subir (cria as tabelas).
+- API: http://localhost:5267 — Swagger: http://localhost:5267/swagger
 
-### 4) Deploy no Azure App Service
+### 3) Front-end
+Em outro terminal:
 ```bash
-dotnet publish -c Release -o ./publish
-```
-Publique a pasta `publish` no App Service (.NET 8).
-
-## Front-end (`CorteBoi.Web`)
-1. Copie `.env.example` para `.env` e configure `VITE_API_URL`.
-2. Instale dependências e rode:
-```bash
+cd CorteBoi.Web
+copy .env.example .env   # no Linux/Mac: cp
 npm install
 npm run dev
 ```
+Abra http://localhost:5173, clique em **Criar conta** e depois crie um lote.
+
+## Migrations (quando mudar os models)
+```bash
+dotnet tool install --global dotnet-ef --version 8.*
+cd CorteBoi.Api
+dotnet ef migrations add NomeDaMigration --output-dir Data/Migrations
+```
+
+## Publicar
+```bash
+dotnet publish -c Release -o ./publish
+```
+Em produção as migrations **não** rodam sozinhas: aplique com `dotnet ef database update`.
 
 ## Observações
-- `appsettings.json` está no `.gitignore` por conter segredo.
-- CORS de desenvolvimento habilitado para `http://localhost:5173`.
+- `appsettings.json` e `.env` estão no `.gitignore` (têm segredo).
+- CORS de desenvolvimento liberado para `http://localhost:5173`.

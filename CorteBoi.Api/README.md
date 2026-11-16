@@ -1,26 +1,26 @@
 # CorteBoi API
 
-## Configuração do appsettings.json
+## Configuração
 1. Copie `appsettings.Example.json` para `appsettings.json`.
-2. Preencha `ConnectionStrings:DefaultConnection` com sua string do Azure SQL Database.
-3. Preencha `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`.
+2. Ajuste `ConnectionStrings:DefaultConnection` com os dados do seu PostgreSQL.
+3. Troque `Jwt:Key` por uma chave sua (mínimo 32 caracteres).
 
-## Migrations para Azure SQL (manual)
-As migrations **não** são executadas automaticamente.
-
+## Executar localmente
 ```bash
-dotnet ef migrations add InitialCreate --output-dir Data/Migrations
-dotnet ef database update --connection "STRING_DO_AZURE_AQUI"
-```
-
-## Executar API localmente
-```bash
-dotnet restore
 dotnet run
 ```
+Em desenvolvimento a API cria o banco e aplica as migrations sozinha.
+Swagger: http://localhost:5267/swagger
 
-## Publicar no Azure App Service
+O arquivo `CorteBoi.Api.http` tem exemplos de chamadas (registro, login, lotes).
+
+## Nova migration
+```bash
+dotnet ef migrations add NomeDaMigration --output-dir Data/Migrations
+```
+
+## Publicar
 ```bash
 dotnet publish -c Release -o ./publish
 ```
-Depois publique a pasta `publish` no Azure App Service (Web App Linux/Windows com runtime .NET 8).
+Em produção, aplique as migrations manualmente com `dotnet ef database update`.

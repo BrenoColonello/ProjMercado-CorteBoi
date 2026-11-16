@@ -82,12 +82,23 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    // Em desenvolvimento, cria o banco e aplica as migrations sozinho ao subir a API.
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.Migrate();
+    }
+
     app.UseSwagger();
     app.UseSwaggerUI();
     app.UseCors("DevCors");
 }
+else
+{
+    // Em dev o front chama via http; redirecionar para https quebraria o CORS.
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

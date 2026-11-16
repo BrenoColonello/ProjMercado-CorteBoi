@@ -1,7 +1,42 @@
-@CorteBoi.Api_HostAddress = http://localhost:5267
+@host = http://localhost:5267
+@token = COLE_O_TOKEN_DO_LOGIN_AQUI
 
-GET {{CorteBoi.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Criar conta
+POST {{host}}/api/auth/register
+Content-Type: application/json
 
-###
+{
+  "nome": "Breno",
+  "email": "breno@teste.com",
+  "senha": "123456"
+}
 
+### Login (copie o "token" da resposta para a variável @token)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "breno@teste.com",
+  "senha": "123456"
+}
+
+### Listar lotes
+GET {{host}}/api/lotes
+Authorization: Bearer {{token}}
+
+### Criar lote
+POST {{host}}/api/lotes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Lote 01",
+  "tipoAnimal": "Boi",
+  "pesoBrutoKg": 250,
+  "custoKgFrigorifico": 22,
+  "perdaPercent": 30,
+  "dataCompra": "2026-11-16",
+  "cortes": [
+    { "nome": "Picanha", "categoria": "Nobre", "pesoKg": 2.5, "lucroPercent": 60 }
+  ]
+}

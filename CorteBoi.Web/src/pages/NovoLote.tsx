@@ -18,6 +18,8 @@ export default function NovoLote() {
   const [perdaPercent, setPerdaPercent] = useState(30)
   const [dataCompra, setDataCompra] = useState(new Date().toISOString().slice(0, 10))
   const [cortes, setCortes] = useState<CriarCorteRequest[]>([])
+  const [erro, setErro] = useState('')
+  const [salvando, setSalvando] = useState(false)
 
   const preview = useMemo(() => {
     const investimento = calcularInvestimento(pesoBrutoKg, custoKgFrigorifico)
@@ -38,9 +40,17 @@ export default function NovoLote() {
 
   const salvar = async (e: FormEvent) => {
     e.preventDefault()
-    const lote = await criarLote({ nome, tipoAnimal, pesoBrutoKg, custoKgFrigorifico, perdaPercent, dataCompra, cortes })
-    adicionarLote(lote)
-    navigate('/dashboard')
+    setErro('')
+    setSalvando(true)
+    try {
+      const lote = await criarLote({ nome, tipoAnimal, pesoBrutoKg, custoKgFrigorifico, perdaPercent, dataCompra, cortes })
+      adicionarLote(lote)
+      navigate('/dashboard')
+    } catch {
+      setErro('Não foi possível salvar o lote. Confira os dados e se a API está rodando.')
+    } finally {
+      setSalvando(false)
+    }
   }
 
   return <form onSubmit={salvar} style={{ padding: 20 }}>
@@ -69,9 +79,10 @@ export default function NovoLote() {
         </tr>)}</tbody>
       </table>
 
+      {erro ? <p style={{ color: 'var(--red-negative)', fontSize: 13 }}>{erro}</p> : null}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
         <button type='button' onClick={() => navigate('/dashboard')} style={{ border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', borderRadius: 8, padding: '8px 14px' }}>Cancelar</button>
-        <button type='submit' style={{ border: 'none', background: 'var(--red)', color: '#fff', borderRadius: 8, padding: '8px 14px' }}>Salvar lote</button>
+        <button type='submit' style={{ border: 'none', background: 'var(--red)', color: '#fff', borderRadius: 8, padding: '8px 14px' }} disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar lote'}</button>
       </div>
     </div>
   </form>

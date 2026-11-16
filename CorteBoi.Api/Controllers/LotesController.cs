@@ -67,7 +67,8 @@ public class LotesController : ControllerBase
             PesoBrutoKg = request.PesoBrutoKg,
             CustoKgFrigorifico = request.CustoKgFrigorifico,
             PerdaPercent = request.PerdaPercent,
-            DataCompra = request.DataCompra,
+            // O front manda só a data ("2026-11-16"); o PostgreSQL (timestamptz) só aceita DateTime em UTC.
+            DataCompra = DateTime.SpecifyKind(request.DataCompra.Date, DateTimeKind.Utc),
             UsuarioId = usuarioId.Value,
             Cortes = request.Cortes.Select(c => new Corte
             {
